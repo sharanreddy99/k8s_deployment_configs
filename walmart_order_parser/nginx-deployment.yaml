@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: walmart-parser-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: walmart-parser-nginx
+  template:
+    metadata:
+      labels:
+        app: walmart-parser-nginx
+    spec:
+      containers:
+        - name: nginx
+          image: walmart_order_parser-nginx:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "500m"
+            limits:
+              memory: "256Mi"
+              cpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: walmart-parser-nginx
+spec:
+  selector:
+    app: walmart-parser-nginx
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 80
+  type: ClusterIP

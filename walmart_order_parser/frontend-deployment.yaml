@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: walmart-parser-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: walmart-parser-frontend
+  template:
+    metadata:
+      labels:
+        app: walmart-parser-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: walmart_order_parser-react:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: VITE_WALMART_PARSER_BACKEND_URL
+              value: "http://localhost:5000"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: react
+spec:
+  selector:
+    app: walmart-parser-frontend
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP

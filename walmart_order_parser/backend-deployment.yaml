@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: walmart-parser-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: walmart-parser-backend
+  template:
+    metadata:
+      labels:
+        app: walmart-parser-backend
+    spec:
+      containers:
+        - name: backend
+          image: walmart_order_parser-flask:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - secretRef:
+                name: walmart-parser-backend-secrets
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask
+spec:
+  selector:
+    app: walmart-parser-backend
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+  type: ClusterIP
